@@ -46,12 +46,12 @@ export interface PeopleResponse {
 }
 
 const fetchPeople = async (page: number, name?: string, role?: string): Promise<PeopleResponse> => {
-  let url = `/people?page=${page}`;
+  let url = `/people?page=${page}&per_page=50`;
   if (name) url += `&name=${encodeURIComponent(name)}`;
   if (role) url += `&role=${encodeURIComponent(role)}`;
-  
+
   const response = await api.get<PeopleResponse>(url);
-  return response.data; 
+  return response.data;
 };
 
 export const usePeople = (page: number = 1, name?: string, role?: string) => {

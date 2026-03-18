@@ -33,7 +33,7 @@ Example:
   process.exit(0);
 }
 
-const toCamelCase = (str: string): string => str.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+const toCamelCase = (str: string): string => str.replace(/-([a-z])/g, g => g[1].toUpperCase());
 
 const parseValue = (value: string): any => {
   if (value === "true") return true;
@@ -48,7 +48,7 @@ const parseValue = (value: string): any => {
 };
 
 function parseArgs(): Partial<Bun.BuildConfig> {
-  const config = {} as any;
+  const config: Partial<Bun.BuildConfig> = {};
   const args = process.argv.slice(2);
 
   for (let i = 0; i < args.length; i++) {
@@ -81,9 +81,7 @@ function parseArgs(): Partial<Bun.BuildConfig> {
     key = toCamelCase(key);
 
     if (key.includes(".")) {
-      const parts = key.split(".");
-      const parentKey = parts[0] as string;
-      const childKey = parts[1] as string;
+      const [parentKey, childKey] = key.split(".");
       config[parentKey] = config[parentKey] || {};
       config[parentKey][childKey] = parseValue(value);
     } else {
@@ -133,8 +131,6 @@ const result = await Bun.build({
   sourcemap: "linked",
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
-    "process.env.LOGIN_USER": JSON.stringify(process.env.LOGIN_USER || "admin"),
-    "process.env.LOGIN_PASSWORD": JSON.stringify(process.env.LOGIN_PASSWORD || "admin123"),
   },
   ...cliConfig,
 });

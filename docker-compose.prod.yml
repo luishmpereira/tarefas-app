@@ -9,9 +9,9 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
-      - AGENDOR_API_TOKEN=${AGENDOR_API_TOKEN}
-      - LOGIN_USER=${LOGIN_USER}
-      - LOGIN_PASSWORD=${LOGIN_PASSWORD}
+      - AGENDOR_API_TOKEN=
+      - BUN_PUBLIC_LOGIN_USER=
+      - BUN_PUBLIC_LOGIN_PASSWORD=
     networks:
       - tarefas-network
 

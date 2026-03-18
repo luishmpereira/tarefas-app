@@ -13,6 +13,35 @@ const server = serve({
 
     // 1. Handle API requests
     if (url.pathname.startsWith("/api/")) {
+      // 1.1 Custom Login route
+      if (url.pathname === "/api/login" && req.method === "POST") {
+        try {
+          const body = await req.json();
+          const { username, password } = body;
+
+          const expectedUser = process.env.BUN_PUBLIC_LOGIN_USER || "admin";
+          const expectedPass = process.env.BUN_PUBLIC_LOGIN_PASSWORD || "admin123";
+
+          if (username === expectedUser && password === expectedPass) {
+            return new Response(JSON.stringify({ success: true, token: "authenticated" }), {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            });
+          } else {
+            return new Response(JSON.stringify({ success: false, error: "Usuário ou senha inválidos" }), {
+              status: 401,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+        } catch (e) {
+          return new Response(JSON.stringify({ error: "Corpo da requisição inválido" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      }
+
+      // 1.2 Agendor API Proxy
       const targetPath = url.pathname.replace("/api", "");
       const targetUrl = `https://api.agendor.com.br/v3${targetPath}${url.search}`;
       

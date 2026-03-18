@@ -613,17 +613,27 @@ const Login = () => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Bun will replace these during build
-    const expectedUser = process.env.LOGIN_USER;
-    const expectedPass = process.env.LOGIN_PASSWORD;
+    setError("");
 
-    if (user === expectedUser && password === expectedPass) {
-      localStorage.setItem("isAuthenticated", "true");
-      navigate("/", { replace: true });
-    } else {
-      setError("Usuário ou senha inválidos");
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: user, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        localStorage.setItem("isAuthenticated", "true");
+        navigate("/", { replace: true });
+      } else {
+        setError(data.error || "Usuário ou senha inválidos");
+      }
+    } catch (err) {
+      setError("Erro ao conectar com o servidor");
     }
   };
 
@@ -663,7 +673,7 @@ const Login = () => {
               />
             </div>
           </div>
-          
+
           {error && (
             <div className="flex items-center gap-2 text-red-500 bg-red-50 p-3 rounded-md animate-in slide-in-from-top-2 duration-200">
               <AlertCircle size={16} />
@@ -843,7 +853,7 @@ export function Dashboard() {
             <h1 className="text-2xl font-bold text-gray-900">Pessoas</h1>
             <p className="text-sm text-gray-500 mt-1">Gerencie a lista de contatos e suas informações.</p>
           </div>
-          <button 
+          <button
             onClick={handleLogout}
             className="flex items-center gap-2 p-2 px-3 text-sm font-semibold text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-md transition-all group"
             title="Sair do sistema"
